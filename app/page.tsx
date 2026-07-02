@@ -1,5 +1,5 @@
 'use client';
-import { useState, useRef, useEffect, Suspense } from 'react';
+import React, { useState, useRef, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Sidebar from './components/Sidebar';
 import { saveSession, getSession, makeTitle, makePreview, type StoredMessage } from './lib/sessions';
@@ -139,8 +139,8 @@ function tokenize(raw: string): Token[] {
   return tokens;
 }
 
-function renderTokens(tokens: Token[]): JSX.Element[] {
-  const elements: JSX.Element[] = [];
+function renderTokens(tokens: Token[]): React.JSX.Element[] {
+  const elements: React.JSX.Element[] = [];
   let key = 0;
   let i = 0;
 
@@ -148,11 +148,11 @@ function renderTokens(tokens: Token[]): JSX.Element[] {
     const tok = tokens[i]!;
 
     if (tok.type === 'h1') {
-      elements.push(<h2 key={key++} className="text-lg font-bold text-stone-900 mt-5 mb-2" dangerouslySetInnerHTML={{ __html: parseInline(tok.text) }} />);
+      elements.push(<h2 key={key++} className="text-base font-semibold text-stone-900 leading-snug tracking-tight mt-5 mb-2" dangerouslySetInnerHTML={{ __html: parseInline(tok.text) }} />);
     } else if (tok.type === 'h2') {
-      elements.push(<h3 key={key++} className="text-base font-semibold text-stone-800 mt-4 mb-1.5" dangerouslySetInnerHTML={{ __html: parseInline(tok.text) }} />);
+      elements.push(<h3 key={key++} className="text-sm font-semibold text-stone-800 leading-snug tracking-tight mt-4 mb-1.5" dangerouslySetInnerHTML={{ __html: parseInline(tok.text) }} />);
     } else if (tok.type === 'h3') {
-      elements.push(<h4 key={key++} className="text-sm font-semibold text-stone-700 uppercase tracking-wide mt-3 mb-1" dangerouslySetInnerHTML={{ __html: parseInline(tok.text) }} />);
+      elements.push(<h4 key={key++} className="text-[13px] font-semibold text-stone-700 leading-snug mt-3 mb-1" dangerouslySetInnerHTML={{ __html: parseInline(tok.text) }} />);
     } else if (tok.type === 'hr') {
       elements.push(<hr key={key++} className="border-stone-200 my-4" />);
     } else if (tok.type === 'blockquote') {
@@ -249,7 +249,7 @@ function MarkdownText({ text }: { text: string }) {
 function ProcessingCard({ text }: { text: string }) {
   return (
     <div className="mt-4 mb-2 rounded-2xl bg-[#1a1a1a] px-6 py-5 w-full">
-      <p className="text-[10px] tracking-[0.2em] uppercase text-stone-400 mb-3 processing-pulse">{text || 'Synthesizing response'}</p>
+      <p className="text-[10px] tracking-widest uppercase text-stone-400 mb-3 processing-pulse">{text || 'Synthesizing response'}</p>
       <div className="flex gap-1.5">
         <span className="typing-dot w-1 h-1 rounded-full bg-stone-500 inline-block" />
         <span className="typing-dot w-1 h-1 rounded-full bg-stone-500 inline-block" />
@@ -267,14 +267,71 @@ function ChatView() {
   const sessionId = searchParams.get('session');
   const resetToken = searchParams.get('t');
   const agent = AGENTS[agentId];
+  const agentLabel = agent?.label ?? 'Research Agent';
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [processingLabel, setProcessingLabel] = useState('');
   const [currentSessionId, setCurrentSessionId] = useState<string>('');
+  const [exportOpen, setExportOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const exportRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (exportRef.current && !exportRef.current.contains(e.target as Node)) {
+        setExportOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  function exportChat(format: 'json' | 'csv' | 'pdf') {
+    const filename = `chat-${agentLabel.replace(/\s+/g, '-').toLowerCase()}-${new Date().toISOString().slice(0, 10)}`;
+    const completed = messages.filter(m => m.content !== '');
+    setExportOpen(false);
+
+    if (format === 'json') {
+      const blob = new Blob([JSON.stringify({ agent: agentLabel, exportedAt: new Date().toISOString(), messages: completed }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `${filename}.json`; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    if (format === 'csv') {
+      const escape = (s: string) => `"${s.replace(/"/g, '""').replace(/\n/g, ' ')}"`;
+      const rows = [['role', 'content'], ...completed.map(m => [m.role, m.content])];
+      const csv = rows.map(r => r.map(escape).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `${filename}.csv`; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    if (format === 'pdf') {
+      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${agentLabel} Chat</title><style>
+        body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 24px;color:#1c1917;background:#fff}
+        h1{font-size:18px;font-weight:700;margin-bottom:4px}
+        .meta{font-size:11px;color:#78716c;margin-bottom:32px}
+        .msg{margin-bottom:20px}
+        .role{font-size:10px;text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:6px;color:#78716c}
+        .role.user{color:#1c1917}
+        .bubble{font-size:13px;line-height:1.65;white-space:pre-wrap}
+        .bubble.user{background:#1a1a1a;color:#f5f5f4;padding:12px 16px;border-radius:12px}
+        .bubble.assistant{color:#1c1917}
+        @media print{body{margin:0}}
+      </style></head><body>
+        <h1>${agentLabel} — Chat Export</h1>
+        <div class="meta">Exported ${new Date().toLocaleString()} · ${Math.ceil(completed.length / 2)} exchange(s)</div>
+        ${completed.map(m => `<div class="msg"><div class="role ${m.role}">${m.role === 'user' ? 'You' : agentLabel}</div><div class="bubble ${m.role}">${m.content.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div></div>`).join('')}
+      </body></html>`;
+      const win = window.open('', '_blank');
+      if (win) { win.document.write(html); win.document.close(); win.focus(); win.print(); }
+    }
+  }
 
   // Load session from URL, or reset on new session / agent change
   useEffect(() => {
@@ -363,7 +420,6 @@ function ChatView() {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
   }
 
-  const agentLabel = agent?.label ?? 'Research Agent';
   const placeholder = agent?.placeholder ?? 'Probe this research deeper...';
 
   return (
@@ -381,13 +437,38 @@ function ChatView() {
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <button className="flex items-center gap-1.5 text-[11px] text-stone-500 hover:text-stone-700 border border-stone-300 hover:border-stone-400 rounded-lg px-3 py-1.5 transition-colors">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-            Export
-          </button>
+          <div className="relative" ref={exportRef}>
+            <button
+              onClick={() => setExportOpen(o => !o)}
+              disabled={messages.filter(m => m.content).length === 0}
+              className="flex items-center gap-1.5 text-[11px] text-stone-500 hover:text-stone-700 border border-stone-300 hover:border-stone-400 rounded-lg px-3 py-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Export
+              <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            {exportOpen && (
+              <div className="absolute right-0 top-full mt-1.5 w-36 bg-white border border-stone-200 rounded-xl shadow-lg py-1 z-50">
+                {([
+                  { label: 'PDF', fmt: 'pdf' as const, icon: '📄' },
+                  { label: 'CSV', fmt: 'csv' as const, icon: '📊' },
+                  { label: 'JSON', fmt: 'json' as const, icon: '{ }' },
+                ] as { label: string; fmt: 'pdf' | 'csv' | 'json'; icon: string }[]).map(({ label, fmt, icon }) => (
+                  <button
+                    key={fmt}
+                    onClick={() => exportChat(fmt)}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 text-[12px] text-stone-600 hover:bg-stone-50 hover:text-stone-900 transition-colors text-left">
+                    <span className="text-[11px] font-mono text-stone-400 w-6 text-center">{icon}</span>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <button className="w-7 h-7 flex items-center justify-center text-stone-400 hover:text-stone-600 rounded-lg hover:bg-stone-200/60 transition-colors">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
               <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
@@ -403,7 +484,7 @@ function ChatView() {
           {/* Empty state */}
           {messages.length === 0 && (
             <div className="pt-12">
-              <p className="text-[10px] tracking-[0.2em] uppercase text-stone-400 font-medium mb-4">{agentLabel}</p>
+              <p className="text-[10px] tracking-widest uppercase text-stone-400 font-medium mb-4">{agentLabel}</p>
               <p className="text-2xl font-semibold text-stone-800 mb-3 leading-snug tracking-tight">
                 {agent ? `${agent.label}` : 'Research Agent'}
               </p>
@@ -441,7 +522,7 @@ function ChatView() {
                       </svg>
                     </div>
                     <div className="flex-1 min-w-0 pt-0.5">
-                      <p className="text-[10px] tracking-[0.15em] uppercase text-stone-400 font-medium mb-2">{agentLabel}</p>
+                      <p className="text-[10px] tracking-widest uppercase text-stone-400 font-medium mb-2">{agentLabel}</p>
                       <MarkdownText text={msg.content} />
                     </div>
                   </div>
@@ -501,8 +582,8 @@ function ChatView() {
             </button>
           </div>
           <div className="flex justify-between mt-2 px-1">
-            <p className="text-[10px] text-stone-400 tracking-wider uppercase">Enter to send · Shift+Enter for newline</p>
-            <p className="text-[10px] text-stone-400 tracking-wider uppercase">{loading ? 'Processing...' : messages.length > 0 ? `${Math.ceil(messages.length / 2)} exchange${messages.length > 2 ? 's' : ''}` : 'New session'}</p>
+            <p className="text-[10px] text-stone-400 tracking-widest uppercase">Enter to send · Shift+Enter for newline</p>
+            <p className="text-[10px] text-stone-400 tracking-widest uppercase">{loading ? 'Processing...' : messages.length > 0 ? `${Math.ceil(messages.length / 2)} exchange${messages.length > 2 ? 's' : ''}` : 'New session'}</p>
           </div>
         </div>
       </div>

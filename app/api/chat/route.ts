@@ -3,11 +3,14 @@ import OpenAI from 'openai';
 import axios from 'axios';
 import { getLibraryContext } from '../../lib/books';
 
-const groq = new OpenAI({
-  apiKey: process.env.GROQ_API_KEY!,
-  baseURL: 'https://api.groq.com/openai/v1',
-});
-const MODEL = 'llama-3.3-70b-versatile';
+const MODEL = 'deepseek-ai/DeepSeek-V4-Flash';
+
+function getGroqClient() {
+  return new OpenAI({
+    apiKey: process.env.SILICONFLOW_API_KEY!,
+    baseURL: 'https://api.siliconflow.com/v1',
+  });
+}
 
 const BASE_RULES = `
 RULES YOU MUST FOLLOW:
@@ -149,7 +152,7 @@ export async function POST(req: NextRequest) {
     ? `\n\n--- REAL-TIME CONTEXT ---\n${contextParts.join('\n\n')}\n--- END CONTEXT ---\n\nUse this real-time data in your answer. When you cite a library book, mention its title in **bold** and note it is available in the Library.`
     : '';
 
-  const stream = await groq.chat.completions.create({
+  const stream = await getGroqClient().chat.completions.create({
     model: MODEL,
     max_tokens: 1200,
     temperature: 0.7,

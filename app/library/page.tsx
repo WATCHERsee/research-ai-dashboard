@@ -1,9 +1,9 @@
 'use client';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import Sidebar from '../components/Sidebar';
 import { LIBRARY, type Book, type AgentLibrary } from '../lib/books';
 
-const ICONS: Record<string, JSX.Element> = {
+const ICONS: Record<string, React.JSX.Element> = {
   pen: (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
       <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
@@ -56,7 +56,7 @@ function BookCard({ book, agentId }: { book: Book; agentId: string }) {
 
       {/* Free badge */}
       {book.free && (
-        <span className="absolute top-4 right-4 text-[9px] font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-100 border border-emerald-200 rounded-full px-2 py-0.5">
+        <span className="absolute top-4 right-4 text-[10px] font-semibold uppercase tracking-widest text-emerald-700 bg-emerald-100 border border-emerald-200 rounded-full px-2 py-0.5">
           Free
         </span>
       )}
@@ -188,8 +188,8 @@ export default function LibraryPage() {
 
             {/* Intro */}
             <div className="pt-2 mb-6">
-              <p className="text-[10px] tracking-[0.2em] uppercase text-stone-400 font-medium mb-3">Knowledge Base</p>
-              <h1 className="text-xl font-semibold text-stone-800 mb-2 tracking-tight">Expert Library</h1>
+              <p className="text-[10px] tracking-widest uppercase text-stone-400 font-medium mb-3">Knowledge Base</p>
+              <h1 className="text-xl font-semibold text-stone-800 mb-2 tracking-tight leading-snug">Expert Library</h1>
               <p className="text-[13px] text-stone-500 leading-relaxed max-w-lg mb-1">
                 Curated books and resources for each expert agent. When you chat with an agent, it references these resources to give you grounded, citable answers.
               </p>

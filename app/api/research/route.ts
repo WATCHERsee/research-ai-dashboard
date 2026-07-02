@@ -2,11 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import OpenAI from 'openai';
 import axios from 'axios';
 
-const groq = new OpenAI({
-  apiKey: process.env.GROQ_API_KEY!,
-  baseURL: 'https://api.groq.com/openai/v1',
-});
-const MODEL = 'llama-3.3-70b-versatile';
+const MODEL = 'deepseek-ai/DeepSeek-V4-Flash';
+
+function getGroqClient() {
+  return new OpenAI({
+    apiKey: process.env.SILICONFLOW_API_KEY!,
+    baseURL: 'https://api.siliconflow.com/v1',
+  });
+}
 
 // --- Researcher ---
 async function researcher(topic: string) {
@@ -44,7 +47,7 @@ async function analyzer(topic: string, articles: any[]) {
     `${i + 1}. [${a.source}] ${a.title}\n   ${a.snippet}`
   ).join('\n\n');
 
-  const res = await groq.chat.completions.create({
+  const res = await getGroqClient().chat.completions.create({
     model: MODEL, max_tokens: 600,
     response_format: { type: 'json_object' },
     messages: [{ role: 'user', content: `Analyze these articles about "${topic}" and respond ONLY with this JSON:
@@ -58,7 +61,7 @@ ARTICLES:\n${list}` }],
 
 // --- Reviewer ---
 async function reviewer(topic: string, analysis: any) {
-  const res = await groq.chat.completions.create({
+  const res = await getGroqClient().chat.completions.create({
     model: MODEL, max_tokens: 400,
     response_format: { type: 'json_object' },
     messages: [{ role: 'user', content: `Write a tech newsletter brief for topic: "${topic}".

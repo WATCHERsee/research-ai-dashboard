@@ -112,8 +112,8 @@ export default function HistoryPage() {
           <div className="max-w-2xl mx-auto">
 
             <div className="pt-2 mb-6">
-              <p className="text-[10px] tracking-[0.2em] uppercase text-stone-400 font-medium mb-3">History</p>
-              <p className="text-xl font-semibold text-stone-800 mb-4 tracking-tight">Your Sessions</p>
+              <p className="text-[10px] tracking-widest uppercase text-stone-400 font-medium mb-3">History</p>
+              <p className="text-xl font-semibold text-stone-800 mb-4 tracking-tight leading-snug">Your Sessions</p>
 
               {/* Search */}
               <div className="relative">

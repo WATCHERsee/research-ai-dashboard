@@ -101,7 +101,7 @@ function SubscriptionSection() {
             } theme-bg-card`}>
 
             {plan.badge && (
-              <span className={`absolute -top-3 left-1/2 -translate-x-1/2 text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full border ${
+              <span className={`absolute -top-3 left-1/2 -translate-x-1/2 text-[10px] font-semibold uppercase tracking-widest px-3 py-1 rounded-full border ${
                 plan.id === 'premium' ? 'bg-amber-400 text-amber-900 border-amber-400' : 'bg-[#1a1a1a] text-white border-[#1a1a1a]'
               }`}>
                 {plan.badge}
@@ -111,7 +111,7 @@ function SubscriptionSection() {
             <div className="mb-4 mt-1">
               <p className="text-[10px] uppercase tracking-widest theme-text-3 mb-1">{plan.name}</p>
               <div className="flex items-baseline gap-0.5">
-                <span className="text-2xl font-bold theme-text-1">{plan.price}</span>
+                <span className="text-2xl font-semibold theme-text-1">{plan.price}</span>
                 {plan.period && <span className="text-[12px] theme-text-3">{plan.period}</span>}
               </div>
             </div>
@@ -163,7 +163,7 @@ function AccountSection() {
           <div className="flex-1 min-w-0">
             <p className="text-[13px] font-semibold theme-text-1 truncate">{user.name ?? 'User'}</p>
             <p className="text-[12px] theme-text-3 truncate">{user.email}</p>
-            <p className="text-[10px] uppercase tracking-wider text-emerald-600 mt-0.5">Signed in</p>
+            <p className="text-[10px] uppercase tracking-widest text-emerald-600 mt-0.5">Signed in</p>
           </div>
           <button
             onClick={logout}
@@ -260,7 +260,7 @@ function AppearanceSection() {
               isDark ? 'left-8 bg-stone-200' : 'left-1 bg-[#1a1a1a]'
             }`} />
           </button>
-          <p className="text-[10px] theme-text-3 uppercase tracking-wider">{isDark ? 'Dark' : 'Light'}</p>
+          <p className="text-[10px] theme-text-3 uppercase tracking-widest">{isDark ? 'Dark' : 'Light'}</p>
         </div>
       </div>
     </Section>
@@ -296,7 +296,7 @@ function SuggestionSection() {
       <form onSubmit={handleSubmit} className="max-w-lg space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-[11px] theme-text-3 uppercase tracking-wider mb-1.5">Your Name *</label>
+            <label className="block text-[10px] theme-text-3 uppercase tracking-widest mb-1.5">Your Name *</label>
             <input
               value={form.name}
               onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
@@ -306,7 +306,7 @@ function SuggestionSection() {
             />
           </div>
           <div>
-            <label className="block text-[11px] theme-text-3 uppercase tracking-wider mb-1.5">Email (optional)</label>
+            <label className="block text-[10px] theme-text-3 uppercase tracking-widest mb-1.5">Email (optional)</label>
             <input
               type="email"
               value={form.email}
@@ -318,7 +318,7 @@ function SuggestionSection() {
         </div>
 
         <div>
-          <label className="block text-[11px] theme-text-3 uppercase tracking-wider mb-1.5">Suggestion *</label>
+          <label className="block text-[10px] theme-text-3 uppercase tracking-widest mb-1.5">Suggestion *</label>
           <textarea
             value={form.suggestion}
             onChange={e => setForm(f => ({ ...f, suggestion: e.target.value }))}
@@ -389,8 +389,8 @@ export default function SettingsPage() {
           <div className="max-w-3xl mx-auto px-10 py-8">
 
             <div className="pt-2 mb-8">
-              <p className="text-[10px] tracking-[0.2em] uppercase theme-text-3 font-medium mb-3">Configuration</p>
-              <h1 className="text-xl font-semibold theme-text-1 mb-5 tracking-tight">Settings</h1>
+              <p className="text-[10px] tracking-widest uppercase theme-text-3 font-medium mb-3">Configuration</p>
+              <h1 className="text-xl font-semibold theme-text-1 mb-5 tracking-tight leading-snug">Settings</h1>
 
               {/* Tab pills */}
               <div className="flex gap-1.5 flex-wrap">

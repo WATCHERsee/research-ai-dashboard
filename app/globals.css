@@ -32,7 +32,9 @@
 body {
   background: var(--bg);
   color: var(--text-1);
-  font-family: var(--font-geist-sans), 'Inter', system-ui, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-feature-settings: 'rlig' 1, 'calt' 1, 'ss01' 1;
+  text-rendering: optimizeLegibility;
   overflow: hidden;
   margin: 0;
   transition: background 0.25s ease, color 0.25s ease;
@@ -87,7 +89,8 @@ body {
   padding: 1px 6px;
   border-radius: 4px;
   font-size: 0.8em;
-  font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+  font-family: var(--font-geist-mono), 'Cascadia Code', monospace;
+  font-feature-settings: 'liga' 1, 'calt' 1;
   color: #c2410c;
 }
 .md-link {

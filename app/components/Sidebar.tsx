@@ -72,20 +72,10 @@ export default function Sidebar({ onNewSession }: SidebarProps) {
         <p className="text-[10px] text-stone-600 tracking-widest uppercase pl-0.5">AI Assistant</p>
       </div>
 
-      {/* New Session */}
-      <div className="px-4 mb-6">
-        <button
-          onClick={handleNewSession}
-          className="w-full text-xs font-medium text-stone-300 bg-stone-800/60 hover:bg-stone-700/60 border border-stone-700/50 rounded-lg py-2.5 px-3 transition-colors tracking-wide">
-          New Session
-        </button>
-      </div>
-
       {/* Nav */}
       <nav className="flex-1 px-3 space-y-0.5">
         {navItems.map(({ label, href, icon }) => {
-          const active = pathname === href && !(label === 'History' || label === 'Library' || label === 'Settings');
-          const isActive =
+            const isActive =
             (label === 'Workspace' && pathname === '/workspace') ||
             (label === 'History'   && pathname === '/history')   ||
             (label === 'Library'   && pathname === '/library')   ||
@@ -105,6 +95,18 @@ export default function Sidebar({ onNewSession }: SidebarProps) {
           );
         })}
       </nav>
+
+      {/* New Session */}
+      <div className="px-4 py-3 border-t border-stone-800/60">
+        <button
+          onClick={handleNewSession}
+          className="w-full flex items-center gap-2 text-[12px] font-medium text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 rounded-lg py-2 px-3 transition-colors">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          New Session
+        </button>
+      </div>
 
       {/* User */}
       <div className="px-4 py-4 border-t border-stone-800/60 flex items-center gap-3">
